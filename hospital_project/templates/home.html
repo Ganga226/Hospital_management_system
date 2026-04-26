@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hospital System</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 50px;
+            font-size: 40px;
+        }
+
+        p {
+            margin-top: 10px;
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 60px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: white;
+            color: black;
+            padding: 25px;
+            border-radius: 15px;
+            width: 200px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0px 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+        }
+
+        .btn {
+            margin-top: 10px;
+            padding: 8px 12px;
+            border: none;
+            background: #667eea;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #4b5bdc;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<h1>🏥SmartCare Platform</h1>
+<p>Smart • Fast • Digital Healthcare</p>
+
+<div class="container">
+
+    <!-- PATIENT -->
+    <div class="card" onclick="location.href='/patient'">
+        <h3>🧑 Patient</h3>
+        <p>Book Appointment</p>
+        <button class="btn">Enter</button>
+    </div>
+
+    <!-- DOCTOR (FIXED ROUTE) -->
+    <div class="card" onclick="location.href='/doctor'">
+        <h3>👨‍⚕️ Doctor</h3>
+        <p>Login & View Patients</p>
+        <button class="btn">Enter</button>
+    </div>
+
+    <!-- RECEPTIONIST -->
+    <div class="card" onclick="location.href='/receptionist'">
+        <h3>🧑‍💼 Reception</h3>
+        <p>Manage System</p>
+        <button class="btn">Enter</button>
+    </div>
+
+</div>
+
+</body>
+</html>

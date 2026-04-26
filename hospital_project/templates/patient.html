@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Patient Appointment</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: white;
+            width: 380px;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0px 10px 25px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+
+        .success-box {
+            text-align: center;
+            background: #e6fffa;
+            padding: 20px;
+            border-radius: 15px;
+        }
+    </style>
+
+</head>
+<body>
+
+<div class="container">
+
+{% if success %}
+
+    <div class="success-box">
+        <h2>🎉 Appointment Booked!</h2>
+
+        <p><b>Name:</b> {{name}}</p>
+        <p><b>Specialization:</b> {{specialization}}</p>
+        <p><b>Doctor:</b> {{doctor}}</p>
+        <p><b>Date:</b> {{date}}</p>
+        <p><b>Time:</b> {{time}}</p>
+
+        <a href="/patient">Book Another</a>
+    </div>
+
+{% else %}
+
+    <h2>🩺 Book Appointment</h2>
+
+    {% if error %}
+        <p class="error">{{error}}</p>
+    {% endif %}
+
+    <form method="POST">
+
+        <input type="text" name="name" placeholder="Enter your name" required>
+
+        <select name="specialization" id="specialization" onchange="updateDoctors()" required>
+            <option value="">Select Specialization</option>
+            {% for spec in specializations %}
+                <option value="{{spec}}">{{spec}}</option>
+            {% endfor %}
+        </select>
+
+        <select name="doctor" id="doctor" required>
+            <option value="">Select Doctor</option>
+        </select>
+
+        <input type="date" name="date" required>
+
+        <select name="time" required>
+            <option value="">Select Time Slot</option>
+            {% for t in slots %}
+                <option value="{{t}}">{{t}}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Book Appointment</button>
+
+    </form>
+
+{% endif %}
+
+</div>
+
+<script>
+    let data = {{ specializations | tojson }};
+
+    function updateDoctors() {
+        let spec = document.getElementById("specialization").value;
+        let doctorDropdown = document.getElementById("doctor");
+
+        doctorDropdown.innerHTML = '<option value="">Select Doctor</option>';
+
+        if (data[spec]) {
+            data[spec].forEach(function(doc) {
+                let option = document.createElement("option");
+                option.value = doc;
+                option.text = doc;
+                doctorDropdown.appendChild(option);
+            });
+        }
+    }
+</script>
+
+</body>
+</html>

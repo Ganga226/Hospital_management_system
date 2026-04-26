@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Prescription</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #eef2ff;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .paper {
+            width: 60%;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #4a6cf7;
+        }
+
+        .doctor {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .info {
+            margin-top: 15px;
+            background: #f5f7ff;
+            padding: 10px;
+            border-radius: 10px;
+            line-height: 1.8;
+        }
+
+        .prescription-box {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+
+            /* paper effect */
+            background-image: repeating-linear-gradient(
+                white,
+                white 28px,
+                #e6e6e6 29px
+            );
+            line-height: 30px;
+            min-height: 250px;
+            white-space: pre-wrap;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 10px;
+            text-decoration: none;
+            color: #4a6cf7;
+            font-weight: bold;
+        }
+
+        .not-found {
+            text-align: center;
+            color: red;
+            font-size: 18px;
+            margin-top: 20px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="paper">
+
+    <a href="/my_appointments" class="back">⬅ Back</a>
+
+    <h2>🏥 Medical Prescription</h2>
+
+    {% if data %}
+
+        <!-- FIXED: safer field names from Flask JOIN -->
+        <div class="doctor">
+            Dr. {{ data.doctor }}
+        </div>
+
+        <div class="info">
+            👤 Patient: <b>{{ data.patient_name }}</b><br>
+            🎯 Specialization: <b>{{ data.specialization }}</b><br>
+            🎂 Age: <b>{{ data.age }}</b><br>
+            📅 Date: <b>{{ data.date }}</b>
+        </div>
+
+        <div class="prescription-box">
+            {{ data.prescription_text }}
+        </div>
+
+    {% else %}
+
+        <div class="not-found">
+            ❌ No prescription found
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Receptionist Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            text-align: center;
+            margin: 0;
+            color: white;
+        }
+
+        .container {
+            background: white;
+            width: 85%;
+            margin: 40px auto;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0px 10px 25px rgba(0,0,0,0.3);
+            color: black;
+        }
+
+        h2 { margin-bottom: 20px; }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            width: 150px;
+        }
+
+        input, select, button {
+            padding: 8px;
+            margin: 8px;
+            border-radius: 5px;
+        }
+
+        input, select {
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 10px;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .completed { color: green; font-weight: bold; }
+        .pending { color: orange; font-weight: bold; }
+        .cancelled { color: red; font-weight: bold; }
+
+        .cancel {
+            color: red;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .logout {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            background: red;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<a href="/logout" class="logout">Logout</a>
+
+<div class="container">
+
+<h2>📊 Receptionist Dashboard</h2>
+
+<!-- CARDS -->
+<div class="stats">
+    <div class="card">
+        <h3>Doctors</h3>
+        <p>{{ total_doctors }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Appointments</h3>
+        <p>{{ total_appointments }}</p>
+    </div>
+</div>
+
+<!-- ✅ FILTER FORM -->
+<form method="GET" action="/receptionist">
+
+    <!-- patient search -->
+    <input type="text" name="search"
+           placeholder="Search patient"
+           value="{{ search }}">
+
+    <!-- ✅ FIXED DOCTOR DROPDOWN -->
+    <select name="doctor">
+        <option value="">All Doctors</option>
+
+        {% for doc in doctors_list %}
+            <option value="{{ doc }}"
+                {% if doctor == doc %}selected{% endif %}>
+                {{ doc }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <!-- date filter -->
+    <input type="date" name="date"
+           value="{{ date }}">
+
+    <!-- status filter -->
+    <select name="status">
+        <option value="">All Status</option>
+        <option value="Pending" {% if status=='Pending' %}selected{% endif %}>Pending</option>
+        <option value="Completed" {% if status=='Completed' %}selected{% endif %}>Completed</option>
+        <option value="Cancelled" {% if status=='Cancelled' %}selected{% endif %}>Cancelled</option>
+    </select>
+
+    <button type="submit">Filter</button>
+
+</form>
+
+<!-- TABLE -->
+<table>
+<tr>
+<th>Name</th>
+<th>Doctor</th>
+<th>Date</th>
+<th>Time</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+
+{% for appt in appointments %}
+<tr>
+<td>{{ appt.name }}</td>
+<td>{{ appt.doctor }}</td>
+<td>{{ appt.date }}</td>
+<td>{{ appt.time }}</td>
+
+<td>
+    {% if appt.status == "Completed" %}
+        <span class="completed">Completed</span>
+    {% elif appt.status == "Cancelled" %}
+        <span class="cancelled">Cancelled</span>
+    {% else %}
+        <span class="pending">{{ appt.status }}</span>
+    {% endif %}
+</td>
+
+<td>
+    {% if appt.status != "Completed" %}
+        <a class="cancel" href="/cancel/{{ appt.id }}">Cancel</a>
+    {% else %}
+        ✔ Done
+    {% endif %}
+</td>
+</tr>
+{% endfor %}
+
+</table>
+
+</div>
+
+</body>
+</html>

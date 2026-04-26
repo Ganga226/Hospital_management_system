@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Appointments</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 0;
+            background: linear-gradient(135deg, #6a85f1, #8360c3);
+        }
+
+        .container {
+            width: 85%;
+            margin: 40px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 18px;
+            box-shadow: 0px 15px 35px rgba(0,0,0,0.2);
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        .top-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .back { background: #6a85f1; }
+        .logout { background: #ff7b7b; }
+
+        .filters {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .filter-btn {
+            padding: 8px 12px;
+            margin: 5px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        .filter-btn.active {
+            background: #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        th {
+            background: #6a85f1;
+            color: white;
+            padding: 12px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+
+        tr:hover td {
+            background: #f6f7ff;
+        }
+
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .completed {
+            background: #e6f4ea;
+            color: #2e7d32;
+        }
+
+        .pending {
+            background: #eef2ff;
+            color: #5a67d8;
+        }
+
+        .cancelled {
+            background: #ffcccc;
+            color: red;
+        }
+
+        .cancel {
+            background: #ffb3b3;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .cancel:hover {
+            background: #ff6b6b;
+        }
+
+        .done {
+            color: #777;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            margin-top: 30px;
+            color: #555;
+            font-size: 18px;
+        }
+
+        .info-box {
+            background: #f6f7ff;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .view-btn {
+            background: #4a6cf7;
+            color: white;
+            padding: 6px 10px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 12px;
+        }
+
+        .view-btn:hover {
+            background: #2f4ed1;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>📋 My Appointments</h2>
+
+    <div class="info-box">
+        👤 Name: {{ session.get('name', 'Patient') }} <br>
+        🆔 Patient ID: {{ session.get('user_id', '-') }} <br>
+        📧 Role: {{ session.get('role', '-') }}
+    </div>
+
+    <div class="top-buttons">
+        <button class="btn back" onclick="location.href='/book'">
+            ⬅ Back
+        </button>
+
+        <button class="btn logout" onclick="location.href='/logout'">
+            🚪 Logout
+        </button>
+    </div>
+
+    <!-- FILTER SYSTEM -->
+    <div class="filters">
+
+        <a href="/my_appointments?filter=all">
+            <button class="filter-btn {% if filter_type=='all' %}active{% endif %}">
+                All
+            </button>
+        </a>
+
+        <a href="/my_appointments?filter=today">
+            <button class="filter-btn {% if filter_type=='today' %}active{% endif %}">
+                Today
+            </button>
+        </a>
+
+        <a href="/my_appointments?filter=upcoming">
+            <button class="filter-btn {% if filter_type=='upcoming' %}active{% endif %}">
+                Upcoming
+            </button>
+        </a>
+
+        <a href="/my_appointments?filter=completed">
+            <button class="filter-btn {% if filter_type=='completed' %}active{% endif %}">
+                Completed
+            </button>
+        </a>
+
+    </div>
+
+    {% if data and data|length > 0 %}
+
+    <table>
+        <tr>
+            <th>Doctor</th>
+            <th>Specialization</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+            <th>Action</th>
+            <th>Prescription</th>
+        </tr>
+
+        {% for a in data %}
+        <tr>
+
+            <td>Dr. {{ a.doctor }}</td>
+            <td>{{ a.specialization }}</td>
+            <td>{{ a.date }}</td>
+            <td>{{ a.time }}</td>
+
+            <td>
+                {% if a.status == "Completed" %}
+                    <span class="status completed">Completed</span>
+                {% elif a.status == "Cancelled" %}
+                    <span class="status cancelled">Cancelled</span>
+                {% else %}
+                    <span class="status pending">Pending</span>
+                {% endif %}
+            </td>
+
+            <td>
+                {% if a.status == "Pending" %}
+                    <a class="cancel" href="/cancel/{{ a.id }}">
+                        Cancel
+                    </a>
+                {% else %}
+                    <span class="done">✔ Done</span>
+                {% endif %}
+            </td>
+
+            <td>
+                {% if a.status == "Completed" and a.prescription_text %}
+                    <a class="view-btn" href="/view_prescription/{{ a.id }}">
+                        View
+                    </a>
+                {% elif a.status == "Completed" %}
+                    Not Available
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+
+        </tr>
+        {% endfor %}
+
+    </table>
+
+    {% else %}
+        <p class="empty">No appointments 😴</p>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

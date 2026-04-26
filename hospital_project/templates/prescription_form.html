@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Write Prescription</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f6ff;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            width: 60%;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        .info {
+            background: #eef2ff;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        textarea {
+            width: 100%;
+            height: 250px;
+            padding: 10px;
+            font-size: 14px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+
+            background-image: repeating-linear-gradient(
+                white,
+                white 28px,
+                #e6e6e6 29px
+            );
+            line-height: 30px;
+        }
+
+        .btn {
+            margin-top: 15px;
+            padding: 10px 15px;
+            background: #4a6cf7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #3b5de7;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 10px;
+            text-decoration: none;
+            color: #4a6cf7;
+        }
+
+        .error {
+            color: red;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .success {
+            color: green;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="/doctor_dashboard" class="back">⬅ Back</a>
+
+    <h2>🧾 Write Prescription</h2>
+
+    {% if msg %}
+        <p class="{{ 'success' if 'Saved' in msg else 'error' }}">
+            {{ msg }}
+        </p>
+    {% endif %}
+
+    <div class="info">
+        👨‍⚕️ Doctor: <b>{{ session.get('doctor_name', 'Doctor') }}</b> <br>
+        👤 Patient: <b>{{ appt.name }}</b> <br>
+        🎯 Specialization: <b>{{ appt.specialization }}</b> <br>
+        📅 Date: <b>{{ appt.date }}</b> <br>
+        🎂 Age: <b>{{ appt.age }}</b>
+    </div>
+
+    <form method="POST">
+
+        <label>Prescription:</label><br><br>
+
+        <!-- FIXED PREFILL -->
+        <textarea name="prescription" required
+        placeholder="Write medicines, advice, notes...">
+{{ appt.prescription_text if appt.prescription_text else '' }}</textarea>
+
+        <button type="submit" class="btn">💾 Save Prescription</button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

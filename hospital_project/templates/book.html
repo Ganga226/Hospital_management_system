@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Book Appointment</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(135deg, #667eea, #43cea2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .box {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            width: 480px;
+            box-shadow: 0px 10px 25px rgba(0,0,0,0.3);
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 10px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .top-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+        }
+
+        .view-btn { background: #28a745; }
+        .logout-btn { background: #ff6b6b; }
+
+        .slots {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .slots button {
+            margin: 5px;
+            padding: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .slots button.active {
+            background: #28a745;
+        }
+
+        .selected-slot {
+            text-align: center;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 15px;
+            padding: 12px;
+            background: #4a6cf7;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .msg {
+            text-align: center;
+            color: green;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+
+    <h2>👋 Welcome {{name}}</h2>
+
+    <div class="top-buttons">
+        <button class="btn view-btn" onclick="location.href='/my_appointments'">
+            📋 My Appointments
+        </button>
+
+        <button class="btn logout-btn" onclick="location.href='/logout'">
+            🚪 Logout
+        </button>
+    </div>
+
+    {% if msg %}
+        <p class="msg">{{msg}}</p>
+    {% endif %}
+
+    <form method="POST" onsubmit="return validateForm()">
+
+        <label>Specialization</label>
+        <select name="specialization" id="spec" onchange="loadDoctors()" required>
+            <option value="">Select Specialization</option>
+            {% for spec in specializations %}
+                <option value="{{spec}}">{{spec}}</option>
+            {% endfor %}
+        </select>
+
+        <label>Doctor</label>
+        <select name="doctor" id="doctor" required>
+            <option value="">Select Doctor</option>
+        </select>
+
+        <label>Age</label>
+        <input type="number" name="age" placeholder="Enter Age" required>
+
+        <label>Gender</label>
+        <select name="gender" required>
+            <option value="">Select Gender</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+        </select>
+
+        <label>Phone Number</label>
+        <input type="text" name="phone" placeholder="Enter Phone Number" required>
+
+        <label>Symptoms / Notes</label>
+        <input type="text" name="notes" placeholder="Optional">
+
+        <label>Date</label>
+        <input type="date" name="date" id="date" required>
+
+        <h3 style="text-align:center;">Available Slots</h3>
+
+        <div class="slots">
+            {% for slot in slots %}
+                <button type="button" onclick="setSlot(this, '{{slot}}')">
+                    {{slot}}
+                </button>
+            {% endfor %}
+        </div>
+
+        <input type="hidden" name="time" id="time">
+
+        <p class="selected-slot" id="selectedSlot">
+            Selected Slot: None
+        </p>
+
+        <button type="submit" class="submit-btn">
+            ✅ Book Appointment
+        </button>
+
+    </form>
+
+</div>
+
+<script>
+    const data = {{ specializations | tojson }};
+    let chosenSlot = "";
+
+    function loadDoctors() {
+        let spec = document.getElementById("spec").value;
+        let doctorSelect = document.getElementById("doctor");
+
+        doctorSelect.innerHTML = '<option value="">Select Doctor</option>';
+
+        if (data[spec]) {
+            data[spec].forEach(doc => {
+                let option = document.createElement("option");
+                option.value = doc;
+                option.text = doc;
+                doctorSelect.appendChild(option);
+            });
+        }
+    }
+
+    function setSlot(btn, slot) {
+        chosenSlot = slot;
+        document.getElementById("time").value = slot;
+
+        document.getElementById("selectedSlot").innerText =
+            "Selected Slot: " + slot;
+
+        document.querySelectorAll(".slots button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+    }
+
+    function validateForm() {
+        let spec = document.getElementById("spec").value;
+        let doctor = document.getElementById("doctor").value;
+        let date = document.getElementById("date").value;
+
+        if (!spec || !doctor || !date || !chosenSlot) {
+            alert("Please select all fields including slot");
+            return false;
+        }
+
+        return true;
+    }
+</script>
+
+</body>
+</html>
