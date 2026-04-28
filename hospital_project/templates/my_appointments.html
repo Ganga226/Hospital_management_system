@@ -119,6 +119,12 @@
             color: red;
         }
 
+        /* ✅ NEW */
+        .missed {
+            background: #ffe5e5;
+            color: crimson;
+        }
+
         .cancel {
             background: #ffb3b3;
             color: white;
@@ -220,6 +226,13 @@
             </button>
         </a>
 
+        <!-- ✅ NEW -->
+        <a href="/my_appointments?filter=missed">
+            <button class="filter-btn {% if filter_type=='missed' %}active{% endif %}">
+                Missed
+            </button>
+        </a>
+
     </div>
 
     {% if data and data|length > 0 %}
@@ -248,6 +261,9 @@
                     <span class="status completed">Completed</span>
                 {% elif a.status == "Cancelled" %}
                     <span class="status cancelled">Cancelled</span>
+                {% elif a.status == "Missed" %}
+                    <!-- ✅ NEW -->
+                    <span class="status missed">Missed</span>
                 {% else %}
                     <span class="status pending">Pending</span>
                 {% endif %}
@@ -258,6 +274,9 @@
                     <a class="cancel" href="/cancel/{{ a.id }}">
                         Cancel
                     </a>
+                {% elif a.status == "Missed" %}
+                    <!-- ✅ NEW -->
+                    <span class="done">❌ Missed</span>
                 {% else %}
                     <span class="done">✔ Done</span>
                 {% endif %}
@@ -270,6 +289,9 @@
                     </a>
                 {% elif a.status == "Completed" %}
                     Not Available
+                {% elif a.status == "Missed" %}
+                    <!-- ✅ NEW -->
+                    -
                 {% else %}
                     -
                 {% endif %}

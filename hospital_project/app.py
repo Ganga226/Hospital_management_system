@@ -96,6 +96,25 @@ def is_within_appointment_time(date_str, time_str):
     except:
         return False
 
+# ================= STATUS FIX =================
+def update_appointment_status():
+    conn = get_db()
+    data = conn.execute("SELECT id, date, time, status FROM appointments").fetchall()
+
+    now = datetime.now()
+
+    for a in data:
+        if a["status"] in ["Completed", "Cancelled"]:
+            continue
+
+        appt_dt = datetime.strptime(f"{a['date']} {a['time']}", "%Y-%m-%d %H:%M")
+
+        if now > appt_dt:
+            conn.execute("UPDATE appointments SET status='Missed' WHERE id=?", (a["id"],))
+
+    conn.commit()
+    conn.close()
+
 # ================= AUTO COMPLETE =================
 def auto_mark_completed():
     conn = get_db()
@@ -161,7 +180,6 @@ def patient():
 
         msg = "Invalid login ❌"
 
-    # ================= UPDATED REGISTER BLOCK =================
     if request.method == "POST" and "register" in request.form:
         try:
             hashed = generate_password_hash(request.form["password"])
@@ -238,56 +256,6 @@ def cancel_appointment(id):
 
     return redirect("/my_appointments")
 
-# ================= PRESCRIPTION =================
-@app.route("/write_prescription/<int:id>", methods=["GET", "POST"])
-def write_prescription(id):
-    if session.get("role") != "doctor":
-        return redirect("/doctor")
-
-    conn = get_db()
-
-    appt = conn.execute("""
-        SELECT users.name, appointments.*
-        FROM appointments
-        JOIN users ON users.id = appointments.user_id
-        WHERE appointments.id=?
-    """, (id,)).fetchone()
-
-    if not appt:
-        return "Appointment not found ❌"
-
-    if appt["status"] != "Pending":
-        return "❌ Already processed"
-
-    if not is_within_appointment_time(appt["date"], appt["time"]):
-        return "❌ Allowed only during appointment time"
-
-    if request.method == "POST":
-        conn.execute("""
-            INSERT OR REPLACE INTO prescriptions
-            (appointment_id, doctor_name, patient_name, specialization, age, date, prescription_text)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        """, (
-            id,
-            session["doctor_name"],
-            appt["name"],
-            appt["specialization"],
-            appt["age"],
-            appt["date"],
-            request.form["prescription"]
-        ))
-
-        conn.execute("""
-            UPDATE appointments SET status='Completed' WHERE id=?
-        """, (id,))
-
-        conn.commit()
-        conn.close()
-        return redirect("/doctor_dashboard")
-
-    conn.close()
-    return render_template("prescription_form.html", appt=appt)
-
 # ================= VIEW PRESCRIPTION =================
 @app.route("/view_prescription/<int:id>")
 def view_prescription(id):
@@ -304,7 +272,7 @@ def view_prescription(id):
     conn.close()
 
     if not data:
-        return "Not found ❌"
+        return "Prescription not found ❌"
 
     return render_template("view_prescription.html", data=data)
 
@@ -314,6 +282,7 @@ def my_appointments():
     if session.get("role") != "patient":
         return redirect("/patient")
 
+    update_appointment_status()
     auto_mark_completed()
 
     filter_type = request.args.get("filter", "all")
@@ -339,6 +308,8 @@ def my_appointments():
         params.append(today)
     elif filter_type == "completed":
         query += " AND appointments.status='Completed'"
+    elif filter_type == "missed":
+        query += " AND appointments.status='Missed'"
 
     data = conn.execute(query, params).fetchall()
     conn.close()
@@ -352,6 +323,8 @@ def my_appointments():
 def doctor_dashboard():
     if "doctor_name" not in session:
         return redirect("/doctor")
+
+    update_appointment_status()
 
     search = request.form.get("search", "")
     selected_date = request.form.get("date", "")
@@ -397,18 +370,18 @@ def doctor_dashboard():
                            selected_date=selected_date,
                            selected_status=selected_status)
 
-# ================= RECEPTIONIST =================
+# ================= RECEPTIONIST (FIX ADDED) =================
 @app.route("/receptionist")
 def receptionist():
+    update_appointment_status()
+
     conn = get_db()
 
-    # filters from URL (GET method)
     doctor = request.args.get("doctor", "")
     date = request.args.get("date", "")
     status = request.args.get("status", "")
     search = request.args.get("search", "")
 
-    # base query
     query = """
         SELECT appointments.*, users.name
         FROM appointments
@@ -418,22 +391,18 @@ def receptionist():
 
     params = []
 
-    # patient search
     if search:
         query += " AND users.name LIKE ?"
         params.append(f"%{search}%")
 
-    # doctor filter
     if doctor:
         query += " AND appointments.doctor = ?"
         params.append(doctor)
 
-    # date filter
     if date:
         query += " AND appointments.date = ?"
         params.append(date)
 
-    # status filter
     if status:
         query += " AND appointments.status = ?"
         params.append(status)
@@ -441,7 +410,6 @@ def receptionist():
     data = conn.execute(query, params).fetchall()
     conn.close()
 
-    # ✅ build doctors list for dropdown
     doctors_list = []
     for spec in specializations:
         doctors_list.extend(specializations[spec])

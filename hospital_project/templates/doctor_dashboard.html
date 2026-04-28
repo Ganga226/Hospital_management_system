@@ -84,6 +84,9 @@
         .completed { color: green; font-weight: bold; }
         .cancelled { color: red; font-weight: bold; }
 
+        /* ✅ NEW */
+        .missed { color: crimson; font-weight: bold; }
+
         .prescription-btn {
             padding: 5px 10px;
             background: #28a745;
@@ -125,6 +128,8 @@
         <option value="">All Status</option>
         <option value="Pending" {% if selected_status == "Pending" %}selected{% endif %}>Pending</option>
         <option value="Completed" {% if selected_status == "Completed" %}selected{% endif %}>Completed</option>
+        <!-- ✅ NEW -->
+        <option value="Missed" {% if selected_status == "Missed" %}selected{% endif %}>Missed</option>
     </select>
 
     <button type="submit">Filter</button>
@@ -155,6 +160,9 @@
             <span class="completed">Completed</span>
         {% elif a.status == 'Cancelled' %}
             <span class="cancelled">Cancelled</span>
+        {% elif a.status == 'Missed' %}
+            <!-- ✅ NEW -->
+            <span class="missed">Missed</span>
         {% else %}
             <span class="pending">Pending</span>
         {% endif %}
@@ -167,6 +175,9 @@
             </a>
         {% elif a.status == 'Pending' %}
             <span class="disabled">⏳ Wait for appointment time</span>
+        {% elif a.status == 'Missed' %}
+            <!-- ✅ NEW -->
+            <span class="disabled">❌ Missed</span>
         {% else %}
             ✔ Done
         {% endif %}
